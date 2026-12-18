@@ -22,10 +22,6 @@ Execute the C Program for the desired output.
 
 ## C program that receives a message from message queue and display them
 ```
-
-# Import necessary libraries
-
-// ipcprog.c - Combined Writer/Reader for System V Message Queue
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -38,6 +34,7 @@ struct mesg_buffer {
 } message;
 
 int main(int argc, char *argv[]) {
+
     key_t key;
     int msgid;
 
@@ -46,47 +43,65 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    // Generate key
     key = ftok("progfile", 65);
+
     if (key == -1) {
         perror("ftok");
         return 1;
     }
 
-    // Create message queue and return id
     msgid = msgget(key, 0666 | IPC_CREAT);
+
     if (msgid == -1) {
         perror("msgget");
         return 1;
     }
 
-    // Print msgid for grading script
     printf("Message Queue ID: %d\n", msgid);
 
     if (strcmp(argv[1], "writer") == 0) {
-        message.mesg_type = 1;
-        printf("Enter Message: ");
-        fgets(message.mesg_text, sizeof(message.mesg_text), stdin);
-        message.mesg_text[strcspn(message.mesg_text, "\n")] = 0; // remove newline
 
-        if (msgsnd(msgid, &message, sizeof(message), 0) == -1) {
+        message.mesg_type = 1;
+
+        printf("Enter Message: ");
+
+        fgets(message.mesg_text,
+              sizeof(message.mesg_text),
+              stdin);
+
+        message.mesg_text[strcspn(message.mesg_text, "\n")] = 0;
+
+        if (msgsnd(msgid,
+                   &message,
+                   sizeof(message),
+                   0) == -1) {
+
             perror("msgsnd");
             return 1;
         }
 
-        printf("Message sent: %s\n", message.mesg_text);
+        printf("Message sent: %s\n",
+               message.mesg_text);
     }
+
     else if (strcmp(argv[1], "reader") == 0) {
-        if (msgrcv(msgid, &message, sizeof(message), 1, 0) == -1) {
+
+        if (msgrcv(msgid,
+                   &message,
+                   sizeof(message),
+                   1,
+                   0) == -1) {
+
             perror("msgrcv");
             return 1;
         }
 
-        printf("Message received: %s\n", message.mesg_text);
+        printf("Message received: %s\n",
+               message.mesg_text);
 
-        // Destroy the message queue
         msgctl(msgid, IPC_RMID, NULL);
     }
+
     else {
         printf("Invalid argument. Use writer or reader.\n");
         return 1;
@@ -94,18 +109,14 @@ int main(int argc, char *argv[]) {
 
     return 0;
 }
-
-
-
 ```
 
 
 
 
 ## OUTPUT
-<img width="1008" height="656" alt="image" src="https://github.com/user-attachments/assets/1fbadfef-6eaf-4ac4-9aeb-a862e89c49e5" />
 
-<img width="977" height="327" alt="image" src="https://github.com/user-attachments/assets/305e7cdc-838a-46c9-9412-da2490644d58" />
+<img width="1681" height="936" alt="image" src="https://github.com/user-attachments/assets/8bc018fa-ce74-437c-969d-165df895c184" />
 
 
 
